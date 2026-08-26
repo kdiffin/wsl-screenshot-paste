@@ -11,19 +11,16 @@ import (
 	"time"
 )
 
-// TODO: replace all println
-// add the correct file extension (rn it just prints raw bits)
-
 func main() {
 	u, err := user.Current()
 	if err != nil {
-		fmt.Println("couldnt get os current user")
+		log.Fatal("couldnt get os current user")
 	}
 
-	windowsScreenshotDirectory := "/mnt/c/Users/" + u.Username + "/Pictures/Screenshots"
+	windowsScreenshotDirectory := filepath.Join("/mnt/c/Users/" + u.Username + "/Pictures/Screenshots")
 	entries, err := os.ReadDir(windowsScreenshotDirectory)
 	if err != nil {
-		log.Printf("error reading entries in directory: %s", err.Error())
+		log.Fatalf("error reading entries in directory: %s", err.Error())
 	}
 
 	// loop over the entries, pick the entry with the windows default screenshot id and latest date
@@ -31,6 +28,7 @@ func main() {
 	var latestEntryName string
 	for _, entry := range entries {
 		// esoteric go function
+		// how does this work?
 		when, _ := time.Parse("Screenshot 2006-01-02 150405.png", entry.Name())
 		if when.After(latestEntryTakenAt) {
 			latestEntryTakenAt = when
@@ -41,34 +39,35 @@ func main() {
 	// loads it all into memory, no use of image.Image or something. just a quick script anyways
 	pathToImg := windowsScreenshotDirectory + "/" + latestEntryName
 	latestScreenshot, err := os.ReadFile(pathToImg)
+	if err != nil {
+		log.Fatalf("error reading latest screenshot file: %s", err.Error())
+	}
 	ext := filepath.Ext(pathToImg)
 
-	err = os.MkdirAll("./imgs", 0o755)
+	if len(os.Args) <= 1 {
+		log.Fatal("usage: wslsp <file-to-paste-screenshot-into>")
+	}
+	destinationFile := os.Args[1]
+	screenshotDir := filepath.Dir(destinationFile)
+	newScreenshotDir := filepath.Join(screenshotDir, "imgs")
+
+	err = os.MkdirAll(newScreenshotDir, 0o755)
 	if err != nil {
-		log.Println("error creating ./imgs directory: %w", err)
+		log.Fatalf("error creating %s directory: %s", newScreenshotDir, err.Error())
 	}
 
-	newScreenshotFilePath := "./imgs/" + "screenshot-" + QuickID() + ext
+	newScreenshotFilePath := filepath.Join(newScreenshotDir, "screenshot-"+QuickID()+ext)
 	err = os.WriteFile(newScreenshotFilePath, latestScreenshot, 0o644)
 	if err != nil {
-		log.Printf("error writing to file %s: %w", newScreenshotFilePath, err)
+		log.Fatalf("error writing to file %s: %s", newScreenshotFilePath, err.Error())
 	}
-
-	// image, err := os.ReadFile("/mnt/c/Users/")
 
 	fmt.Println("file copied to", newScreenshotFilePath)
 
-	if len(os.Args) <= 1 {
-		fmt.Println("usage: wslsp <file-to-paste-screenshot-into>")
-		os.Exit(1)
-		return
-	}
-
-	destinationFile := os.Args[1]
 	markdownImgText := fmt.Sprintf("![%s](%s)", newScreenshotFilePath, newScreenshotFilePath)
 	err = appendFile(destinationFile, markdownImgText)
 	if err != nil {
-		log.Printf("error trying to append to file %s", err.Error())
+		log.Fatalf("error trying to append to file %s", err.Error())
 	}
 
 	fmt.Println("appended", markdownImgText, "to file", destinationFile)
