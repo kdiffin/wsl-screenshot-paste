@@ -17,7 +17,8 @@ func main() {
 		log.Fatal("couldnt get os current user")
 	}
 
-	windowsScreenshotDirectory := filepath.Join("/mnt/c/Users/" + u.Username + "/Pictures/Screenshots")
+	windowsScreenshotDirectory := filepath.Join("/mnt", "c", "users", u.Username, "Pictures", "Screenshots")
+
 	entries, err := os.ReadDir(windowsScreenshotDirectory)
 	if err != nil {
 		log.Fatalf("error reading entries in directory: %s", err.Error())
@@ -45,7 +46,8 @@ func main() {
 	ext := filepath.Ext(pathToImg)
 
 	if len(os.Args) <= 1 {
-		log.Fatal("usage: wslsp <file-to-paste-screenshot-into>")
+		fmt.Fprintf(os.Stderr, "usage: wslsp <file-to-paste-screenshot-into>\n")
+		os.Exit(1)
 	}
 	destinationFile := os.Args[1]
 	screenshotDir := filepath.Dir(destinationFile)
@@ -87,7 +89,7 @@ func appendFile(path, text string) error {
 	return nil
 }
 
-// rand.Read fills in the bytes randomly. never gives an error.
+// QuickID rand.Read fills in the bytes randomly. never gives an error.
 // easy way to return a quick hexadecimal id in go
 func QuickID() string {
 	var dst [16]byte // 16 bytes = 32 hex characters
