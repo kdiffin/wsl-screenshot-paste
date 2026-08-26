@@ -20,6 +20,7 @@ now all I do is just `wslsp <file-i-want-to-paste-into>.md (or whatever really)`
 
 - make sure the default win11 screenshot folders exist and your screenshots are saved there: `C:\Users\<user>\Pictures\Screenshots` (and conversely, `/mnt/c/users/<user(same as windows user)>/Pictures/Screenshots`).
 - make sure your screenshots are saved in the default win11 format: `Screenshot YYYY-MM-DD HHMMSS.extension`
+-
 
 ## features id wanna add later / stuff that's lacking
 
