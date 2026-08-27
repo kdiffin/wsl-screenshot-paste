@@ -1,3 +1,5 @@
+# WSL screenshot paste
+
 ## why build this?
 
 this project was built because pasting images from windows to an md file in nvim was annoying as hell
@@ -20,7 +22,7 @@ now all I do is just `wslsp <file-i-want-to-paste-into>.md (or whatever really)`
 
 - make sure the default win11 screenshot folders exist and your screenshots are saved there: `C:\Users\<user>\Pictures\Screenshots` (and conversely, `/mnt/c/users/<user(same as windows user)>/Pictures/Screenshots`).
 - make sure your screenshots are saved in the default win11 format: `Screenshot YYYY-MM-DD HHMMSS.extension`
-- `go install https://github.com/kdiffin/wsl-screenshot-paste@latest`
+- `go install github.com/kdiffin/wsl-screenshot-paste@latest`
 
 ## features id wanna add later / stuff that's lacking
 
@@ -28,4 +30,3 @@ rn i dont have support for pasting directly from clipboard. 100% need that later
 I'd like to implement that using a flag. `-f` for filesystem / saved screenshots, `-c` for clipboard.
 
 obviously a native neovim plugin. cba to code it rn. pasting to the end of the file is ok. I can just `Gdd<C-o>p`
-
