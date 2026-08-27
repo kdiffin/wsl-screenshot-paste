@@ -1,3 +1,3 @@
-module github.com/kdiffin/wsl-screenshot-paste
+module github.com/kdiffin/wslsp
 
 go 1.25.12
